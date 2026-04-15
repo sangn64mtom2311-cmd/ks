@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxe Concierge | Trải Nghiệm Nghỉ Dưỡng Thượng Lưu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .public-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 50;
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .brand-logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            color: var(--color-slate-900);
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: none;
+            align-items: center;
+            gap: 2rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: -0.025em;
+        }
+
+        @media (min-width: 768px) {
+            .nav-links {
+                display: flex;
+            }
+        }
+
+        .nav-link {
+            color: var(--color-slate-600);
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--color-slate-900);
+        }
+
+        .nav-link.active {
+            color: var(--color-blue-600);
+            border-bottom: 2px solid var(--color-blue-600);
+            padding-bottom: 0.25rem;
+        }
+
+        .hero-section {
+            position: relative;
+            height: 921px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            margin-top: 4rem;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, rgba(18, 28, 42, 0.6), transparent);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 42rem;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--color-white);
+            line-height: 1.25;
+            letter-spacing: -0.05em;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .hero-title {
+                font-size: 4.5rem;
+            }
+        }
+
+        .hero-subtitle {
+            font-size: 1.125rem;
+            color: var(--color-surface-container-low);
+            margin-bottom: 2.5rem;
+            max-width: 32rem;
+            line-height: 1.625;
+        }
+
+        .btn-gradient {
+            background: var(--signature-gradient);
+            color: var(--color-white);
+            box-shadow: 0 20px 25px -5px rgba(0, 74, 198, 0.3);
+        }
+
+        .btn-glass {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            color: var(--color-white);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-glass:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .section-padding {
+            padding-top: 6rem;
+            padding-bottom: 6rem;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        @media (min-width: 1024px) {
+            .about-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .about-image-wrapper {
+            position: relative;
+        }
+
+        .about-image-bg {
+            position: absolute;
+            top: -1.5rem;
+            left: -1.5rem;
+            width: 100%;
+            height: 100%;
+            background-color: var(--color-surface-container);
+            border-radius: var(--radius-xl);
+            z-index: 0;
+        }
+
+        .about-image {
+            position: relative;
+            z-index: 10;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-2xl);
+            object-fit: cover;
+            aspect-ratio: 4/5;
+        }
+
+        @media (min-width: 1024px) {
+            .about-image {
+                aspect-ratio: auto;
+            }
+        }
+
+        .section-tag {
+            display: inline-block;
+            padding: 0.375rem 1rem;
+            background-color: var(--color-secondary-container);
+            color: var(--color-on-secondary-container);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border-radius: var(--radius-full);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--color-on-surface);
+            letter-spacing: -0.05em;
+            margin-bottom: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .section-title {
+                font-size: 3rem;
+            }
+        }
+
+        .service-card {
+            background-color: var(--color-surface-container-lowest);
+            padding: 2rem;
+            border-radius: 1rem;
+            transition: all 0.3s;
+        }
+
+        .service-card:hover {
+            background-color: var(--color-primary-container);
+        }
+
+        .service-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: var(--radius-xl);
+            background-color: var(--color-surface-container-high);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            transition: background-color 0.3s;
+        }
+
+        .service-card:hover .service-icon {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .service-card:hover .service-icon span {
+            color: var(--color-white);
+        }
+
+        .service-card:hover h3, .service-card:hover p {
+            color: var(--color-white);
+        }
+
+        .service-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            transition: color 0.3s;
+        }
+
+        .service-card p {
+            font-size: 0.875rem;
+            color: var(--color-slate-500);
+            line-height: 1.625;
+            transition: color 0.3s;
+        }
+
+        .food-card {
+            cursor: pointer;
+        }
+
+        .food-image-wrapper {
+            overflow: hidden;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            aspect-ratio: 1/1;
+        }
+
+        .food-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s;
+        }
+
+        .food-card:hover .food-image {
+            transform: scale(1.1);
+        }
+
+        .cta-card {
+            position: relative;
+            border-radius: 2rem;
+            overflow: hidden;
+            background: var(--signature-gradient);
+            padding: 6rem 2rem;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 74, 198, 0.4);
+        }
+
+        .cta-bg {
+            position: absolute;
+            inset: 0;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .cta-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%);
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 10;
+            max-width: 48rem;
+            margin: 0 auto;
+        }
+
+        .footer {
+            background-color: var(--color-slate-50);
+            border-top: 1px solid rgba(226, 232, 240, 0.5);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            padding: 4rem 3rem;
+        }
+
+        @media (min-width: 768px) {
+            .footer-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .footer-heading {
+            font-weight: 700;
+            color: var(--color-slate-900);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .footer-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--color-slate-500);
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="public-nav">
+    <div class="nav-container">
+        <div class="brand-logo">LUXE CONCIERGE</div>
+        <div class="nav-links">
+            <a href="#" class="nav-link active">Rooms</a>
+            <a href="#" class="nav-link">Amenities</a>
+            <a href="#" class="nav-link">Dining</a>
+            <a href="#" class="nav-link">Gallery</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="btn" style="color: var(--color-slate-600);">Contact</button>
+            <button class="btn btn-gradient">Book Now</button>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-bg">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuKRAxh8rCl256jB7sfmy0T8fzO9arXhMe6IfcEpVhjZ85v7OSrikOxjw9mjupBsh18xQmTrduIgezP_3Bzu-TPTAaPl3wgiNu_RVqmCY_GPb0aMT5cKxN72Uu8jqldPd5SO-V8nzD97xNRDMn5Qavi24RSyD44Qrs9z9eueeXlbtCvYJtrJNOD5J0dn6DIKHrOR_9fx9I1JXokd8oVy229l97fQGVqtRWtlH7vSZ4Tuh6UXtNrJwk9GymkMiYCgvZb84HS3yzH90" alt="Hotel Exterior">
+            <div class="hero-overlay"></div>
+        </div>
+        <div class="container relative z-10" style="padding: 0 2rem;">
+            <div class="hero-content">
+                <h1 class="hero-title">Chào mừng đến với khách sạn của chúng tôi</h1>
+                <p class="hero-subtitle">Khám phá không gian nghỉ dưỡng tinh tế, nơi sự sang trọng hiện đại giao hòa cùng dịch vụ tận tâm nhất.</p>
+                <div class="flex gap-4">
+                    <a href="rooms_search.html" class="btn btn-gradient" style="padding: 1rem 2rem;">Đặt phòng ngay</a>
+                    <button class="btn btn-glass" style="padding: 1rem 2rem;">Khám phá thêm</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section-padding bg-surface">
+        <div class="container" style="padding: 0 2rem;">
+            <div class="about-grid">
+                <div class="about-image-wrapper">
+                    <div class="about-image-bg"></div>
+                    <img class="about-image" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTtLefKDp14HqBMtBY9kOlaU0zaYA9ZgvkdCBejayxzux1zMeSp8ONexHIweJm35P6jGXKMK_Mnzicpoo-98Qp5HxG7QRg7jdrZgEl_kyCa9kIqlsWA3IeaXUltT6kpomLmnYNSckc3kUVKVqh-1DIvYskLjHtrbQ2qJUg77R094l6LcugUmWRJzBreKOmbgCeLSQHlHFTvitLQxJNIxopG-9PtpgV7GK5HWh1x-dOBHKd-KEdBtp1dZfPIWH9cjy30EXjxLbT-IM" alt="Hotel Lobby Lounge">
+                </div>
+                <div class="flex flex-col gap-8">
+                    <div>
+                        <div class="section-tag">Về Chúng Tôi</div>
+                        <h2 class="section-title">Nơi Tinh Hoa Hội Tụ Giữa Lòng Thành Phố</h2>
+                    </div>
+                    <div class="flex flex-col gap-4 text-slate-600 leading-relaxed">
+                        <p>Tọa lạc tại vị trí đắc địa nhất, Luxe Concierge không chỉ là một nơi lưu trú, mà còn là một tác phẩm nghệ thuật sống động. Với kiến trúc đương đại và tầm nhìn Panorama tuyệt mỹ.</p>
+                        <p>Chúng tôi tự hào mang đến hệ thống tiện ích đẳng cấp thế giới, từ những căn phòng Suite sang trọng đến dịch vụ quản gia 24/7 chuyên biệt cho từng khách hàng.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-8 mt-4">
+                        <div>
+                            <div style="font-size: 1.875rem; font-weight: 800; color: var(--color-primary); letter-spacing: -0.05em;">500+</div>
+                            <div style="font-size: 0.875rem; font-weight: 500; color: var(--color-slate-500); text-transform: uppercase; letter-spacing: 0.05em;">Phòng cao cấp</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.875rem; font-weight: 800; color: var(--color-primary); letter-spacing: -0.05em;">15+</div>
+                            <div style="font-size: 0.875rem; font-weight: 500; color: var(--color-slate-500); text-transform: uppercase; letter-spacing: 0.05em;">Nhà hàng & Bar</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="section-padding bg-surface-container-low">
+        <div class="container" style="padding: 0 2rem;">
+            <div class="text-center mb-20" style="max-width: 48rem; margin-left: auto; margin-right: auto;">
+                <h2 class="section-title" style="margin-bottom: 1rem;">Dịch Vụ Đẳng Cấp</h2>
+                <p class="text-slate-500">Mọi nhu cầu của quý khách đều được đáp ứng bởi tiêu chuẩn 5 sao vượt trội.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <span class="material-symbols-outlined text-primary">spa</span>
+                    </div>
+                    <h3>Spa & Wellness</h3>
+                    <p>Liệu trình thư giãn chuyên sâu từ các chuyên gia hàng đầu trong không gian yên tĩnh.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <span class="material-symbols-outlined text-primary">pool</span>
+                    </div>
+                    <h3>Hồ bơi vô cực</h3>
+                    <p>Tận hưởng làn nước mát lành với tầm nhìn ôm trọn toàn cảnh thành phố rực rỡ.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <span class="material-symbols-outlined text-primary">fitness_center</span>
+                    </div>
+                    <h3>Gym Center</h3>
+                    <p>Trang thiết bị hiện đại bậc nhất hỗ trợ tối đa cho việc rèn luyện sức khỏe mỗi ngày.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <span class="material-symbols-outlined text-primary">local_laundry_service</span>
+                    </div>
+                    <h3>Giặt ủi cao cấp</h3>
+                    <p>Dịch vụ giặt là chuyên nghiệp, đảm bảo trang phục của quý khách luôn hoàn hảo nhất.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dining Section -->
+    <section class="section-padding bg-surface">
+        <div class="container" style="padding: 0 2rem;">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+                <div style="max-width: 36rem;">
+                    <h2 class="section-title" style="margin-bottom: 1rem;">Ẩm Thực Tinh Tế</h2>
+                    <p class="text-slate-500">Hành trình khám phá hương vị từ Á sang Âu được chế biến bởi những đầu bếp gắn sao Michelin.</p>
+                </div>
+                <button class="btn" style="border: 2px solid var(--color-primary); color: var(--color-primary);">Xem Thực Đơn</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="food-card">
+                    <div class="food-image-wrapper">
+                        <img class="food-image" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0nXjEmdTNSwkSJmKqhqLsQ_DTn6Ttz0POiYhdiu8VOBhs83DBydiGZg7qaeKApQugFZ_8lGZAwojHaoDb9qdk-U_WC1DJ3mFNFInc8RzRFza1b47AeWSprbh58VJfsyAe1tpM-41vaW52L8BT0tkh6tRwShg30v91QN9S5owPMraAIfDUSU-AlAoPmVr6H2ip6pwQwrqDWV_nFigMVpvZJy3cgowiFHTYmNEKUV7HjNIn7BxAlzoP4UqsCAzS121RhhhnitlNKiA" alt="Le Grand">
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Nhà hàng Le Grand</h3>
+                    <p style="font-size: 0.875rem; color: var(--color-slate-500); font-style: italic;">Ẩm thực Pháp truyền thống</p>
+                </div>
+                <div class="food-card">
+                    <div class="food-image-wrapper">
+                        <img class="food-image" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0Ix8D4qxSpU4fUfKts-F2gvFHl3Lt8iQMABbPWnyYN-Zw5dwawK8rYP6cRtacvD_z3lj2UyBZQWOuXwnDErz23dafKKtyk38SR3Lg0SiO_J1qNwAGXkt0Y6p3Q73e19enIXbwojKL-cqoRAwlkAi4ImMJe_WTakdhbIuO03DWNLL8BEY_C-Ao9KFhft_JttKpOTWezorLJoJuK9qrVqrZU8pfKOsE7GgVLBF-hafEuvTF1V87NEcXIP1WxaOGFkl-jL2piJFW8fE" alt="Lounge">
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Lounge & Sky Bar</h3>
+                    <p style="font-size: 0.875rem; color: var(--color-slate-500); font-style: italic;">Cocktail đặc sắc & Âm nhạc</p>
+                </div>
+                <div class="food-card">
+                    <div class="food-image-wrapper">
+                        <img class="food-image" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCV97rGJTaukmllrVgcE18VChrNupI_qH43kfAC7snrvyoa6ryT1pVMZMdeiVlG5ES-BSBrr_l08QBHMWgWZllDfPcUtcquHLvL9i-isV0LNQbWeu5Gjzsbvu3plTf6J2Q7HBzer5FKOdGOU0pPHqaI1VlcsNt-MuKZK6NLTDM7btRVHGDTnrtATdq-Kdhd0BBMH1Gip8Wff7_emZBMlS7NV0Nc61mpeQK8_-ombjUxazYvuE__lY403NabZ5QiE4_TAYii-kARUT0" alt="Cafe">
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">The Morning Cafe</h3>
+                    <p style="font-size: 0.875rem; color: var(--color-slate-500); font-style: italic;">Cà phê đặc sản & Bánh ngọt</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section-padding bg-surface">
+        <div class="container" style="padding: 0 2rem;">
+            <div class="cta-card">
+                <div class="cta-bg">
+                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDq1_PBNim7QMW_BJeGU_6axT8QbbBOc0ZpsCJALoTbqQfcFOa7pJ-7qL8a4jxYZSxtRDl5pIUcmbvRLxgEOtVoT2n9aSVF9TfVm3Of35ZYjQsCp-_80APUlLsEBHBzKZezRcMPK2M75WwRB222EUEkQ68x-LAQlt18nSG5bsqM6XV7kMl3ciKBTvtF6IfE-QRex6_327SY3GSSl_aR_HlUKkKhFTf7cRsCL-EMVvQV85fDwEek_VnNVysq6pTsxbr0vRdTTRj76Gk" alt="Texture">
+                </div>
+                <div class="cta-content">
+                    <h2 style="font-size: 3rem; font-weight: 800; color: var(--color-white); letter-spacing: -0.05em; margin-bottom: 2rem;">Sẵn sàng cho kỳ nghỉ mơ ước?</h2>
+                    <p style="font-size: 1.125rem; color: rgba(255,255,255,0.8); margin-bottom: 3rem;">Hãy để chúng tôi chăm sóc từng chi tiết nhỏ nhất trong chuyến hành trình của quý khách.</p>
+                    <a href="rooms_search.html" class="btn bg-white text-primary" style="padding: 1.25rem 2.5rem; border-radius: 1rem; box-shadow: var(--shadow-xl);">
+                        Đặt phòng ngay
+                        <span class="material-symbols-outlined">arrow_forward</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="flex flex-col gap-4">
+                <div class="brand-logo" style="font-size: 1.125rem;">LUXE CONCIERGE</div>
+                <p style="font-size: 0.875rem; color: var(--color-slate-500); line-height: 1.625;">Định nghĩa lại chuẩn mực nghỉ dưỡng cao cấp tại trung tâm thành phố.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="btn-icon" style="background-color: var(--color-surface-container-high); color: var(--color-slate-600); border-radius: var(--radius-full); width: 2.5rem; height: 2.5rem;">
+                        <span class="material-symbols-outlined" style="font-size: 1.25rem;">share</span>
+                    </a>
+                    <a href="#" class="btn-icon" style="background-color: var(--color-surface-container-high); color: var(--color-slate-600); border-radius: var(--radius-full); width: 2.5rem; height: 2.5rem;">
+                        <span class="material-symbols-outlined" style="font-size: 1.25rem;">alternate_email</span>
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="footer-heading">Liên Hệ</h4>
+                <ul class="footer-list">
+                    <li>
+                        <span class="material-symbols-outlined text-primary" style="font-size: 0.875rem;">location_on</span>
+                        123 Lê Lợi, Quận 1, TP. Hồ Chí Minh
+                    </li>
+                    <li>
+                        <span class="material-symbols-outlined text-primary" style="font-size: 0.875rem;">call</span>
+                        +84 (028) 3824 1234
+                    </li>
+                    <li>
+                        <span class="material-symbols-outlined text-primary" style="font-size: 0.875rem;">mail</span>
+                        hello@luxeconcierge.com
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="footer-heading">Liên Kết</h4>
+                <ul class="footer-list">
+                    <li><a href="#" class="nav-link">Privacy Policy</a></li>
+                    <li><a href="#" class="nav-link">Terms of Service</a></li>
+                    <li><a href="#" class="nav-link">Location</a></li>
+                    <li><a href="#" class="nav-link">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="footer-heading">Bản Tin</h4>
+                <p style="font-size: 0.875rem; color: var(--color-slate-500); margin-bottom: 1rem;">Nhận ưu đãi độc quyền hàng tháng.</p>
+                <div class="flex gap-2">
+                    <input type="email" style="flex: 1; padding: 0.5rem 1rem; background-color: var(--color-surface-container); border: none; border-radius: var(--radius-lg); font-size: 0.875rem;" placeholder="Email của bạn">
+                    <button class="btn btn-primary" style="padding: 0.5rem 1rem; border-radius: var(--radius-lg);">Gửi</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding: 2rem 3rem; border-top: 1px solid rgba(226, 232, 240, 0.5); text-align: center;">
+            <p style="font-size: 0.75rem; color: var(--color-slate-500); letter-spacing: 0.05em;">© 2024 Luxe Concierge Hotels. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking & AI Recommendations - The Intelligent Concierge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-slate-400);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            background-color: var(--color-surface-container-low);
+            border: none;
+            border-radius: var(--radius-xl);
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            color: var(--color-on-surface);
+            transition: box-shadow 0.2s;
+            appearance: none;
+        }
+
+        .form-control:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2); /* ring-primary/20 */
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: '\e5cf'; /* expand_more icon */
+            font-family: 'Material Symbols Outlined';
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-slate-400);
+            pointer-events: none;
+        }
+
+        .bento-card {
+            background-color: var(--color-surface-container-lowest);
+            padding: 2rem;
+            border-radius: var(--radius-3xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(241, 245, 249, 0.5);
+        }
+
+        .ai-insight-box {
+            background-color: rgba(37, 99, 235, 0.1);
+            padding: 1.5rem;
+            border-radius: var(--radius-3xl);
+            border: 1px solid rgba(37, 99, 235, 0.1);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .recommendation-card {
+            background-color: var(--color-surface-container-lowest);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(241, 245, 249, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s;
+        }
+
+        .recommendation-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .best-match-card {
+            position: relative;
+            background-color: var(--color-surface-container-low);
+            border-radius: 2rem;
+            padding: 0.25rem;
+            transition: all 0.3s;
+        }
+
+        .best-match-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .best-match-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 1.5rem;
+            z-index: 10;
+        }
+
+        .best-match-badge span {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+            font-size: 0.625rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 0.375rem 1rem;
+            border-radius: var(--radius-full);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .best-match-content {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--color-white);
+            border-radius: 1.8rem;
+            overflow: hidden;
+        }
+
+        @media (min-width: 768px) {
+            .best-match-content {
+                flex-direction: row;
+            }
+        }
+
+        .best-match-image {
+            width: 100%;
+            height: 16rem;
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .best-match-image {
+                width: 40%;
+                height: auto;
+            }
+        }
+
+        .best-match-image img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .best-match-details {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @media (min-width: 768px) {
+            .best-match-details {
+                width: 60%;
+            }
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 0.25rem;
+            margin-top: 0.25rem;
+        }
+
+        .star-rating .material-symbols-outlined {
+            color: var(--color-yellow-500);
+            font-size: 0.875rem;
+            font-variation-settings: 'FILL' 1;
+        }
+
+        .match-score {
+            text-align: right;
+        }
+
+        .match-score-value {
+            font-size: 1.875rem;
+            font-weight: 900;
+            color: var(--color-primary);
+            letter-spacing: -0.05em;
+            margin-bottom: -0.25rem;
+        }
+
+        .match-score-label {
+            font-size: 0.625rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            text-transform: uppercase;
+            letter-spacing: -0.05em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout-app">
+    <!-- Sidebar -->
+    <aside class="layout-sidebar">
+        <div>
+            <div style="padding: 2rem 1rem; display: flex; flex-direction: column; gap: 0.25rem;">
+                <span style="font-size: 1.125rem; font-weight: 700; color: var(--color-slate-900); padding: 0 1rem;">The Intelligent Concierge</span>
+                <span style="font-size: 0.75rem; font-weight: 500; color: var(--color-slate-500); padding: 0 1rem; letter-spacing: 0.1em; text-transform: uppercase;">Luxury Operations</span>
+            </div>
+
+            <nav class="nav-list" style="margin-top: 1rem;">
+                <a href="#" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="material-symbols-outlined">bed</span>
+                    <span>Room Management</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="material-symbols-outlined">group</span>
+                    <span>Customer Management</span>
+                </a>
+                <a href="#" class="nav-item active">
+                    <span class="material-symbols-outlined">calendar_month</span>
+                    <span>Booking</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="material-symbols-outlined">concierge</span>
+                    <span>Services</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="material-symbols-outlined">receipt_long</span>
+                    <span>Invoices</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    <span>AI Recommendation</span>
+                </a>
+            </nav>
+        </div>
+
+        <div style="margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.25rem;">
+            <a href="#" class="nav-item">
+                <span class="material-symbols-outlined">settings</span>
+                <span>Settings</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="material-symbols-outlined">help</span>
+                <span>Support</span>
+            </a>
+            <div style="margin-top: 1.5rem; padding: 0 1.5rem;">
+                <button class="btn btn-primary" style="width: 100%; box-shadow: 0 10px 15px -3px rgba(0, 74, 198, 0.2);">
+                    <span class="material-symbols-outlined" style="font-size: 0.875rem;">add</span>
+                    New Booking
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="layout-main">
+        <!-- Header -->
+        <header class="layout-header" style="position: sticky; border-bottom: 1px solid var(--color-slate-100);">
+            <div style="flex: 1; max-width: 28rem;">
+                <div class="input-group">
+                    <span class="material-symbols-outlined icon-left">search</span>
+                    <input type="text" class="input-search" placeholder="Search guests, rooms, or reservations...">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button class="btn-icon" style="color: var(--color-slate-600);">
+                    <span class="material-symbols-outlined">notifications</span>
+                </button>
+                <button class="btn-icon" style="color: var(--color-slate-600);">
+                    <span class="material-symbols-outlined">chat_bubble</span>
+                </button>
+                <div style="height: 2rem; width: 1px; background-color: var(--color-slate-200); margin: 0 0.5rem;"></div>
+                <div class="flex items-center gap-3" style="padding-left: 0.5rem;">
+                    <div class="text-right">
+                        <p style="font-size: 0.875rem; font-weight: 700; color: var(--color-on-surface);">Director Profile</p>
+                        <p style="font-size: 0.625rem; color: var(--color-slate-500); text-transform: uppercase; letter-spacing: 0.05em;">General Manager</p>
+                    </div>
+                    <img class="avatar" style="width: 2.5rem; height: 2.5rem; border: 2px solid var(--color-white); box-shadow: var(--shadow-sm);" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIjarMn9lsDBueXN9m1npQpoI5Ut6nLBJ9eUkGKZpAO5qlieLzry0CMPosydAM6Jl6esLC7Ql4_E-2Tj5XYr7QVbHZ8CIDBRA5fZY-05xdvHUmr3ZRfnyfSu6g3Xx_kCdrv0M-5hlP8WEQ71KfaS0GmoSfBWUzc_rmsbbaF3pyxz73tGsU_Z5_4K_iIoAIRU0wI2TLA5E8VOiW4j7tHLqj-gPiXpguyFX7aoqgCsTCDeTAWDrOkJdyEHdvOF2Cqcq1zkRzFDB8yKQ" alt="Profile">
+                </div>
+            </div>
+        </header>
+
+        <!-- Canvas -->
+        <div class="layout-content" style="padding-top: 2rem;">
+            <!-- Page Header -->
+            <div style="margin-bottom: 2.5rem;">
+                <h1 style="font-size: 1.875rem; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.5rem;">Create New Booking</h1>
+                <p style="color: var(--color-slate-500); max-width: 42rem;">Tailor the perfect stay. Use our AI-powered concierge to find the most compatible room based on guest preferences and real-time availability.</p>
+            </div>
+
+            <div class="grid grid-cols-1" style="gap: 2rem;">
+                <!-- We'll use grid-template-columns with a custom ratio for the 4/8 split on large screens -->
+                <style>
+                    @media (min-width: 1024px) {
+                        .booking-grid {
+                            display: grid;
+                            grid-template-columns: repeat(12, minmax(0, 1fr));
+                            gap: 2rem;
+                            align-items: start;
+                        }
+                        .booking-sidebar { grid-column: span 4 / span 4; }
+                        .booking-main { grid-column: span 8 / span 8; }
+                    }
+                </style>
+
+                <div class="booking-grid">
+                    <!-- Left Sidebar (Form) -->
+                    <div class="booking-sidebar flex flex-col gap-6">
+                        <div class="bento-card">
+                            <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="material-symbols-outlined text-primary">person_search</span>
+                                Reservation Details
+                            </h2>
+
+                            <form>
+                                <div class="form-group">
+                                    <label class="form-label">Customer Select</label>
+                                    <div class="select-wrapper">
+                                        <select class="form-control">
+                                            <option>Select existing guest...</option>
+                                            <option>Alexander Hamilton</option>
+                                            <option>Seraphina Vance</option>
+                                            <option>Julian Blackwood</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Check-in</label>
+                                        <input type="date" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Check-out</label>
+                                        <input type="date" class="form-control">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Room Type Preference</label>
+                                    <div class="select-wrapper">
+                                        <select class="form-control">
+                                            <option>Penthouse Suite</option>
+                                            <option>Executive Garden View</option>
+                                            <option>Deluxe King</option>
+                                            <option>Royal Suite</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <button type="button" class="btn btn-ai" style="width: 100%; padding: 1rem;">
+                                    <span class="material-symbols-outlined">auto_awesome</span>
+                                    Gợi ý phòng bằng AI
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="ai-insight-box">
+                            <span class="material-symbols-outlined text-primary" style="margin-top: 0.25rem;">lightbulb</span>
+                            <div>
+                                <h3 style="font-weight: 700; color: var(--color-primary); margin-bottom: 0.25rem;">AI Insights</h3>
+                                <p style="font-size: 0.875rem; color: var(--color-slate-600); line-height: 1.625;">The AI analyzes over 50 data points including past stay preferences, seasonal trends, and guest loyalty tier.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Main Area (Results) -->
+                    <div class="booking-main space-y-6" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <div class="flex justify-between items-end mb-2">
+                            <div>
+                                <h2 style="font-size: 1.5rem; font-weight: 800; tracking: -0.025em;">AI Recommended Suites</h2>
+                                <p style="font-size: 0.875rem; color: var(--color-slate-500);">Based on "Seraphina Vance's" preference for high-floor garden views.</p>
+                            </div>
+                            <div>
+                                <button class="btn-icon" style="background-color: var(--color-white); color: var(--color-slate-600); box-shadow: var(--shadow-sm);">
+                                    <span class="material-symbols-outlined">tune</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Recommendations Container -->
+                        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+                            <!-- Best Match -->
+                            <div class="best-match-card">
+                                <div class="best-match-badge">
+                                    <span>Phù hợp nhất</span>
+                                </div>
+
+                                <div class="best-match-content">
+                                    <div class="best-match-image">
+                                        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbliE4SgJ0ObDj2Tuzic9oA5j4fmRJ6lMS81bx_ZbjlrQaBfvp7yjxbYbPGIyxbLs2QLsD1u6Yrh-SXNa540wFrTTiXQaFYM39_t356pceyQfu5I6ljHJJbXU3yMzS4yfsUYYWgaYwF6CrlTs_A8ZjlQN7cLkkLw2mRAjBMAPFq1OPYyaAkwUN5fbVm3vyxgJNfLTAKiyva31EZfQf5K9DigO41Uqqwxd8Xkp35ng2bi6LWusmPGdNiEJbZVyRPG8DXw-4r8LvciE" alt="Royal Penthouse Suite">
+                                    </div>
+
+                                    <div class="best-match-details">
+                                        <div>
+                                            <div class="flex justify-between items-start mb-4">
+                                                <div>
+                                                    <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--color-on-surface);">Royal Penthouse Suite</h3>
+                                                    <div class="star-rating">
+                                                        <span class="material-symbols-outlined">star</span>
+                                                        <span class="material-symbols-outlined">star</span>
+                                                        <span class="material-symbols-outlined">star</span>
+                                                        <span class="material-symbols-outlined">star</span>
+                                                        <span class="material-symbols-outlined">star</span>
+                                                    </div>
+                                                </div>
+                                                <div class="match-score">
+                                                    <div class="match-score-value">98%</div>
+                                                    <div class="match-score-label">Match Score</div>
+                                                </div>
+                                            </div>
+
+                                            <div class="grid grid-cols-2 gap-y-3 mb-6">
+                                                <div class="flex items-center gap-2" style="font-size: 0.875rem; color: var(--color-slate-600);">
+                                                    <span class="material-symbols-outlined text-primary" style="opacity: 0.6; font-size: 1.125rem;">payments</span>
+                                                    <span class="font-bold">$2,450 / night</span>
+                                                </div>
+                                                <div class="flex items-center gap-2" style="font-size: 0.875rem; color: var(--color-slate-600);">
+                                                    <span class="material-symbols-outlined text-primary" style="opacity: 0.6; font-size: 1.125rem;">floor</span>
+                                                    <span>Floor 42 (Top)</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="glass-panel" style="padding: 1rem; border-radius: 1rem; border: 1px solid rgba(0, 74, 198, 0.05);">
+                                                <p style="font-size: 0.875rem; color: var(--color-on-surface); line-height: 1.625; font-style: italic;">
+                                                    "Fits budget & preferred view perfectly. Guest previously rated 'City-Skyline' views highly. Includes private butler service which aligns with VIP tier."
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex gap-3" style="margin-top: 2rem;">
+                                            <button class="btn btn-ai" style="flex: 1; padding: 0.75rem;">Confirm Booking</button>
+                                            <button class="btn" style="padding: 0.75rem 1.25rem; border: 1px solid var(--color-slate-200); color: var(--color-slate-700);">View Details</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Other Recommendations -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Option 1 -->
+                                <div class="recommendation-card">
+                                    <div>
+                                        <div class="flex justify-between items-start mb-4">
+                                            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-on-surface);">Executive Garden Suite</h3>
+                                            <div style="text-align: right;">
+                                                <div style="font-size: 1.5rem; font-weight: 900; color: var(--color-slate-400); letter-spacing: -0.05em;">91%</div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2 mb-4" style="font-size: 0.875rem; color: var(--color-slate-500);">
+                                            <span class="material-symbols-outlined" style="font-size: 1.125rem;">payments</span>
+                                            <span class="font-bold">$1,200 / night</span>
+                                        </div>
+                                        <p style="font-size: 0.875rem; color: var(--color-slate-600); margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">Matches the specific request for garden proximity but on a lower floor than usually preferred.</p>
+                                    </div>
+                                    <button class="btn" style="width: 100%; padding: 0.75rem; background-color: var(--color-surface-container); color: var(--color-primary);">Select Room</button>
+                                </div>
+
+                                <!-- Option 2 -->
+                                <div class="recommendation-card">
+                                    <div>
+                                        <div class="flex justify-between items-start mb-4">
+                                            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-on-surface);">Modernist King Loft</h3>
+                                            <div style="text-align: right;">
+                                                <div style="font-size: 1.5rem; font-weight: 900; color: var(--color-slate-400); letter-spacing: -0.05em;">84%</div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2 mb-4" style="font-size: 0.875rem; color: var(--color-slate-500);">
+                                            <span class="material-symbols-outlined" style="font-size: 1.125rem;">payments</span>
+                                            <span class="font-bold">$950 / night</span>
+                                        </div>
+                                        <p style="font-size: 0.875rem; color: var(--color-slate-600); margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">Cost-effective alternative. Excellent morning light which guest noted in 'Stay Survey' last July.</p>
+                                    </div>
+                                    <button class="btn" style="width: 100%; padding: 0.75rem; background-color: var(--color-surface-container); color: var(--color-primary);">Select Room</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>
