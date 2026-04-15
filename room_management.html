@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Management - The Intelligent Concierge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .page-header {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .page-header {
+                flex-direction: row;
+                align-items: flex-end;
+                justify-content: space-between;
+            }
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--color-slate-400);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .bento-stats {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .bento-stats {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .bento-stat-card {
+            background-color: var(--color-surface-container-lowest);
+            padding: 1.5rem;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .ai-suggestion-card {
+            background-color: rgba(37, 99, 235, 0.1);
+            padding: 1.5rem;
+            border-radius: var(--radius-2xl);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+        }
+
+        .table-container {
+            background-color: var(--color-surface-container-low);
+            border-radius: 2rem;
+            padding: 1rem;
+        }
+
+        .room-image {
+            width: 3rem;
+            height: 3rem;
+            border-radius: var(--radius-xl);
+            background-color: var(--color-slate-100);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .room-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .table tbody tr:hover .action-buttons {
+            opacity: 1;
+        }
+
+        .btn-edit {
+            padding: 0.5rem;
+            border-radius: var(--radius-lg);
+            color: var(--color-slate-500);
+            transition: background-color 0.2s;
+        }
+
+        .btn-edit:hover {
+            background-color: var(--color-slate-100);
+        }
+
+        .btn-delete {
+            padding: 0.5rem;
+            border-radius: var(--radius-lg);
+            color: var(--color-red-500);
+            transition: background-color 0.2s;
+        }
+
+        .btn-delete:hover {
+            background-color: var(--color-red-50);
+        }
+
+        .pagination {
+            padding: 1.25rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--color-slate-100);
+            background-color: var(--color-white);
+        }
+
+        .pagination-buttons {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .page-btn {
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-lg);
+            font-weight: 700;
+            font-size: 0.875rem;
+            color: var(--color-slate-600);
+            transition: background-color 0.2s;
+        }
+
+        .page-btn:hover:not(.active):not(.dots) {
+            background-color: var(--color-slate-50);
+        }
+
+        .page-btn.active {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+        }
+
+        .page-btn.dots {
+            color: var(--color-slate-400);
+            pointer-events: none;
+        }
+
+        .help-footer {
+            margin-top: 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            align-items: center;
+            border-top: 1px solid var(--color-slate-200);
+            padding-top: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .help-footer {
+                flex-direction: row;
+            }
+        }
+
+        .avatar-group {
+            display: flex;
+        }
+
+        .avatar-group > * {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: var(--radius-full);
+            border: 4px solid var(--color-white);
+            object-fit: cover;
+            margin-left: -0.75rem;
+        }
+
+        .avatar-group > *:first-child {
+            margin-left: 0;
+        }
+
+        .avatar-count {
+            background-color: var(--color-slate-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.625rem;
+            font-weight: 700;
+            color: var(--color-slate-500);
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout-app">
+    <!-- Sidebar -->
+    <aside class="layout-sidebar">
+        <div style="padding: 2rem 1.5rem;">
+            <div class="font-headline" style="font-size: 1.125rem; font-weight: 700; color: var(--color-slate-900); padding: 0 1rem; letter-spacing: -0.025em;">
+                The Intelligent Concierge
+            </div>
+            <div style="padding: 0 1rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-slate-400); margin-top: 0.25rem;">
+                Luxury Operations
+            </div>
+        </div>
+
+        <nav class="nav-list" style="flex: 1; padding: 0 1rem;">
+            <a href="#" class="nav-item">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item active">
+                <span class="material-symbols-outlined">bed</span>
+                <span>Room Management</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="material-symbols-outlined">group</span>
+                <span>Customer Management</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="material-symbols-outlined">calendar_month</span>
+                <span>Booking</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="material-symbols-outlined">concierge</span>
+                <span>Services</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span>Invoices</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="material-symbols-outlined">auto_awesome</span>
+                <span>AI Recommendation</span>
+            </a>
+        </nav>
+
+        <div class="nav-list" style="padding: 1.5rem 1rem; margin-top: auto;">
+            <a href="#" class="nav-item">
+                <span class="material-symbols-outlined">settings</span>
+                <span>Settings</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="material-symbols-outlined">help</span>
+                <span>Support</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="layout-main">
+        <!-- Header -->
+        <header class="layout-header">
+            <div style="flex: 1;">
+                <div class="input-group" style="max-width: 28rem;">
+                    <span class="material-symbols-outlined icon-left">search</span>
+                    <input type="text" class="input-search" style="background-color: rgba(241, 245, 249, 0.5);" placeholder="Search rooms, guests, or bookings...">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button class="btn-icon" style="color: var(--color-slate-500);">
+                    <span class="material-symbols-outlined">notifications</span>
+                </button>
+                <button class="btn-icon" style="color: var(--color-slate-500);">
+                    <span class="material-symbols-outlined">chat_bubble</span>
+                </button>
+                <div style="height: 2rem; width: 1px; background-color: var(--color-slate-200); margin: 0 0.5rem;"></div>
+                <div class="flex items-center gap-3" style="padding-left: 0.5rem; cursor: pointer;">
+                    <div class="text-right hidden md:block">
+                        <p style="font-size: 0.75rem; font-weight: 700; color: var(--color-on-surface);">Director Profile</p>
+                        <p style="font-size: 0.625rem; color: var(--color-slate-500); text-transform: uppercase; letter-spacing: -0.05em;">Luxury Operations</p>
+                    </div>
+                    <img class="avatar" style="width: 2.5rem; height: 2.5rem; border: 2px solid transparent; transition: all 0.2s;" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA2UOZwUrQfWlxQBQwfx9AOshQ_si_l_J4XW_lvENHu5-rHmHUimkbCDGRAxTesGV42Nf26_YLYgvclniOaKXMYyuNuZ1soWSIyA7C3x2v03cISOvGMHXn3p9mkzKABn1pQFtxV-Qnnk5DVQiAGc2GueNwkrF5LfYPLVxq8yAOBJQY95s2b2JUkfnNISzSf1JGqZq08a9IUcqSzFrIHGMZt_JyXR3K6yTLWuNqvoIh76NcBixNi8WIzWKn38C_u7s5Qriqa3CGxQe8" alt="Director">
+                </div>
+            </div>
+        </header>
+
+        <!-- Canvas -->
+        <div class="layout-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div>
+                    <nav class="breadcrumb">
+                        <span>Operations</span>
+                        <span class="material-symbols-outlined" style="font-size: 0.625rem;">chevron_right</span>
+                        <span class="font-bold" style="color: var(--color-primary-container);">Room Management</span>
+                    </nav>
+                    <h1 class="font-headline" style="font-size: 2.25rem; font-weight: 800; letter-spacing: -0.025em; color: var(--color-on-surface); margin-bottom: 0.25rem;">Quản lý phòng</h1>
+                    <p class="font-medium" style="color: var(--color-slate-500);">Monitoring 248 luxury suites and guest accommodations.</p>
+                </div>
+                <button class="btn" style="background: var(--signature-gradient); color: var(--color-white); box-shadow: 0 10px 15px -3px rgba(0, 74, 198, 0.2);">
+                    <span class="material-symbols-outlined">add</span>
+                    Add New Room
+                </button>
+            </div>
+
+            <!-- Bento Stats -->
+            <div class="bento-stats">
+                <div class="bento-stat-card">
+                    <p style="color: var(--color-slate-500); font-size: 0.875rem; font-weight: 600; margin-bottom: 0.25rem;">Total Rooms</p>
+                    <p class="font-headline" style="font-size: 1.875rem; font-weight: 700;">248</p>
+                </div>
+                <div class="bento-stat-card">
+                    <p style="color: var(--color-slate-500); font-size: 0.875rem; font-weight: 600; margin-bottom: 0.25rem;">Occupied</p>
+                    <div class="flex items-center gap-3">
+                        <p class="font-headline" style="font-size: 1.875rem; font-weight: 700;">182</p>
+                        <span style="font-size: 0.75rem; background-color: var(--color-blue-100); color: var(--color-blue-600); padding: 0.125rem 0.5rem; border-radius: var(--radius-full); font-weight: 700;">73%</span>
+                    </div>
+                </div>
+                <div class="bento-stat-card">
+                    <p style="color: var(--color-slate-500); font-size: 0.875rem; font-weight: 600; margin-bottom: 0.25rem;">Available</p>
+                    <p class="font-headline text-primary" style="font-size: 1.875rem; font-weight: 700;">56</p>
+                </div>
+                <div class="ai-suggestion-card">
+                    <div style="position: relative; z-index: 10;">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="material-symbols-outlined text-primary" style="font-size: 0.875rem;">auto_awesome</span>
+                            <span class="text-primary" style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">AI Suggestion</span>
+                        </div>
+                        <p style="color: var(--color-on-surface); font-weight: 700; font-size: 0.875rem; line-height: 1.25;">Optimize pricing for 12 Standard rooms this weekend.</p>
+                    </div>
+                    <div style="position: absolute; right: -1rem; bottom: -1rem; opacity: 0.1;">
+                        <span class="material-symbols-outlined" style="font-size: 6rem;">trending_up</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Room Table -->
+            <div class="table-container">
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Room Name</th>
+                                <th>Room Type</th>
+                                <th>Nightly Price</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Row 1 -->
+                            <tr>
+                                <td>
+                                    <div class="flex items-center gap-4">
+                                        <div class="room-image">
+                                            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuVDQekZmZlUoHwm_UwGL90l2FSWftCNr0GL1AGdMpzL4ujNIAHVzvRXvxIJGk-SASCr74jgsyhjRPeXWRXYGKunlWibBB_THN-xZewA3Cw4H9yI_tgMYCQvwR71sG-PrqfhSgs1wBLew2cfrXScgk2MerWHEPZi9tpxS8HBfsZ-hiI7g5sd8-h4iyKsgdm--k0SpZ0gDSAIsGXJiJIFqxC4rdP6ILrisXpChhTywyNUVGfXNYcr5Dmj7AsfHmgJ2ocnSvu3FjDmk" alt="Deluxe Room">
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 700; color: var(--color-on-surface); letter-spacing: -0.025em;">Suite 402 - Presidential</div>
+                                            <div style="font-size: 0.75rem; color: var(--color-slate-400);">Floor 4, East Wing</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.875rem; font-weight: 600; color: var(--color-slate-600);">Suite</span>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.875rem; font-weight: 700; color: var(--color-on-surface);">$1,200.00</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-green">
+                                        <span class="badge-dot"></span> Available
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-edit">
+                                            <span class="material-symbols-outlined" style="font-size: 1.25rem;">edit</span>
+                                        </button>
+                                        <button class="btn-delete">
+                                            <span class="material-symbols-outlined" style="font-size: 1.25rem;">delete</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Row 2 -->
+                            <tr>
+                                <td>
+                                    <div class="flex items-center gap-4">
+                                        <div class="room-image">
+                                            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmHXhQ-vWE1aI9f-uDMgo8WTj58u8zVeb4GPaRCFTwWo1xvTGHXvKgY9C8OIZvT0pumUQtZpbfnZhMcDSdAMtDFiH0QbdLCxHtIQZN1y8OLUkQMV0Y8votDj4uQt81ylV4_YWEY5vZz60g-vlUmCp21zA1SXlgy1yrTS9S1_jhITgAwtMoI_V0TKCsRbbKSUnqN_u9drrIZPB1sQE1ELAHfWYmiHbDNddLF_g7DQISPbdioaD7TwOAN1fu0YKQVAg5xvkdrheHhs0" alt="Standard Room">
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 700; color: var(--color-on-surface); letter-spacing: -0.025em;">Room 214 - River View</div>
+                                            <div style="font-size: 0.75rem; color: var(--color-slate-400);">Floor 2, West Wing</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.875rem; font-weight: 600; color: var(--color-slate-600);">Deluxe</span>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.875rem; font-weight: 700; color: var(--color-on-surface);">$450.00</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-blue">
+                                        <span class="badge-dot"></span> Occupied
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-edit">
+                                            <span class="material-symbols-outlined" style="font-size: 1.25rem;">edit</span>
+                                        </button>
+                                        <button class="btn-delete">
+                                            <span class="material-symbols-outlined" style="font-size: 1.25rem;">delete</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Row 3 -->
+                            <tr>
+                                <td>
+                                    <div class="flex items-center gap-4">
+                                        <div class="room-image">
+                                            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4aOOBBdhsmi_-2itSl9TGVbbU7IeJ4PR4VkBaUu7quDyko1x9wY5Xqdlkd85oAUNXMEZN0nbgrlCcaofmuTdlVEKDofT3jrikBEQQB9HNNpYy8KEdRF_0v8Ut5Fi3bw4Z916-AbJtqgtH1LYtyA9ZylqGNWl3gcPQQ_hS2U7gTYl1m-jvcYuOvGLUa8DZjK5GHOiy_xEkBe0ij73QLIAVyNGR4Xdd8aTxSCsYlv4rhpHYVyPlsFx_XHGq_3fNrTfc7XHK5fE_fPs" alt="Suite Room">
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 700; color: var(--color-on-surface); letter-spacing: -0.025em;">Room 105 - Garden View</div>
+                                            <div style="font-size: 0.75rem; color: var(--color-slate-400);">Floor 1, North Wing</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.875rem; font-weight: 600; color: var(--color-slate-600);">Standard</span>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.875rem; font-weight: 700; color: var(--color-on-surface);">$280.00</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-yellow">
+                                        <span class="badge-dot"></span> Reserved
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-edit">
+                                            <span class="material-symbols-outlined" style="font-size: 1.25rem;">edit</span>
+                                        </button>
+                                        <button class="btn-delete">
+                                            <span class="material-symbols-outlined" style="font-size: 1.25rem;">delete</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Row 4 -->
+                            <tr>
+                                <td>
+                                    <div class="flex items-center gap-4">
+                                        <div class="room-image">
+                                            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvPubmJbNLSylLBzl5zWCXwmp3s7POUI9NqSrCgnvSqmLHtnBahJg4_lbR3ko5yTati_8ROVh6Mso8THuw09Fk_nA98n1GQJ3EalcqtmI61snnm_EhtZFcnKm7XhlG0Ld0ADnaMPXySn85wzuaqId4KVftvRrzQwRhZ3rKiOQzmANhzAvhdbxCjagZxSFWfPW3Wnc0AlCfGEPyKH9zAJWV4hvjYIfX6faGghUXOQLLCuZqcN8VmojZZrsIOL9EzWS10aq9vL-T_bQ" alt="Standard Room">
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 700; color: var(--color-on-surface); letter-spacing: -0.025em;">Suite 310 - Panorama</div>
+                                            <div style="font-size: 0.75rem; color: var(--color-slate-400);">Floor 3, East Wing</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.875rem; font-weight: 600; color: var(--color-slate-600);">Suite</span>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.875rem; font-weight: 700; color: var(--color-on-surface);">$950.00</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-green">
+                                        <span class="badge-dot"></span> Available
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-edit">
+                                            <span class="material-symbols-outlined" style="font-size: 1.25rem;">edit</span>
+                                        </button>
+                                        <button class="btn-delete">
+                                            <span class="material-symbols-outlined" style="font-size: 1.25rem;">delete</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <p style="font-size: 0.875rem; color: var(--color-slate-500);">Showing <span class="font-bold text-on-surface">1</span> to <span class="font-bold text-on-surface">10</span> of <span class="font-bold text-on-surface">248</span> results</p>
+                    <div class="pagination-buttons">
+                        <button class="page-btn text-slate-400" style="padding: 0.5rem; width: auto;">
+                            <span class="material-symbols-outlined">chevron_left</span>
+                        </button>
+                        <button class="page-btn active">1</button>
+                        <button class="page-btn">2</button>
+                        <button class="page-btn">3</button>
+                        <button class="page-btn dots">...</button>
+                        <button class="page-btn">25</button>
+                        <button class="page-btn text-slate-400" style="padding: 0.5rem; width: auto;">
+                            <span class="material-symbols-outlined">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Help -->
+            <div class="help-footer">
+                <div class="avatar-group">
+                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrulACrWoGN8b54e3qrDcVnJnov6Pjirf7dLncvnofrl6XOeQrUnoQpwHwAqIGP3lS8Q6p__eSQo3k2KBNPXOEerDQ9A-rlmroYujgtL89cV3QhUmy_UXugmRGodKZ1Il8cE7jHWzqGpAHycOLQ0ZrE4m2oOubiU0kT9e_Dt96mFDQzipFVIWpkuM7171NklFBV9hXkSqWrafGUqRXwFGUeZubN3NEbw79cXkrhlc3WU1JhYhySt3flAttiWrFcq6vxLRKAFsSS1Y" alt="Support Agent">
+                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBEkesHZ2D4lome7b_NIqxNRKPwXxrHcn3waSDIXzvc1pQKoeIeRCSAFqVRn8NkHHLN26-4ojdl8VQySgJeWvk3-i07LMXTyZeT88DQuQVp_L_GgyTZw62ddXYOmKp8EBvNzYs04R9JJ4lg-34azjBbb-qKAKDWQ4VYQILdhM-d4IIWXyjkI1tW8n9VwPLnTnJH94GbD9ORiv0ovUf3uJEgydRyvrdfHxjxb2g4vXgzHeJjsM-gKrNCED4WMrecAqirXBX1_ninL1Y" alt="Support Agent">
+                    <div class="avatar-count">+12</div>
+                </div>
+                <div style="flex: 1;">
+                    <h4 style="font-weight: 700; color: var(--color-on-surface);">Need assistance with room allocation?</h4>
+                    <p style="font-size: 0.875rem; color: var(--color-slate-500);">Our coordination team is available 24/7 to help with inventory management.</p>
+                </div>
+                <button class="btn" style="border: 1px solid rgba(0, 74, 198, 0.2); color: var(--color-primary); background-color: transparent;">
+                    Contact Specialist
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>
